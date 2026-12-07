@@ -1,140 +1,162 @@
-# ARGUS
-### Real-Time Computer Vision and Object Recognition System
+<div align="center">
 
-**ARGUS** is a real-time computer vision application engineered to perform visual object recognition and localization through live video streams. Built on the Ultralytics YOLOv8 detection architecture and OpenCV, the system integrates continuous video acquisition, deep-learning inference, detection interpretation, and visual annotation into a unified processing pipeline.
+<h1>ARGUS</h1>
 
-The system processes incoming webcam frames, identifies objects within the visual field, and maps detected instances to their corresponding spatial regions using bounding-box localization. Each detection is accompanied by a predicted class label and confidence score, providing an interpretable representation of the model's visual analysis.
+<p><strong>Point your webcam at the world. ARGUS tells you what it sees.</strong></p>
 
-ARGUS demonstrates the integration of modern deep-learning-based computer vision with real-time video processing, translating raw visual input into structured, machine-interpretable detection results.
+<p>A small Python program that watches your webcam live and draws a green box around everyday objects, with a name and a score for each one.</p>
+
+<p>
+  <img src="https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white" alt="Python 3.10+">
+  <img src="https://img.shields.io/badge/Model-YOLOv8-00FFFF" alt="YOLOv8">
+  <img src="https://img.shields.io/badge/OpenCV-video-5C3EE8?logo=opencv&logoColor=white" alt="OpenCV">
+  <img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="MIT License">
+</p>
+
+</div>
+
+![ARGUS finding a chair and a book](screenshot.png)
 
 ---
 
-## Core Capabilities
+## What is ARGUS?
 
-- **Real-Time Visual Inference:** Performs object detection on continuously acquired webcam frames using a pretrained YOLOv8 model.
-- **Object Recognition and Classification:** Identifies objects and assigns corresponding class labels based on the model's learned representations.
-- **Spatial Object Localization:** Establishes the approximate position and extent of detected objects within individual video frames through bounding-box coordinates.
-- **Confidence-Based Detection Output:** Associates each detection with a confidence score representing the model's level of certainty in its prediction.
-- **Dynamic Visual Annotation:** Renders detection boundaries, classification labels, and confidence values directly onto processed video frames.
-- **Integrated Video Processing:** Combines OpenCV-based video acquisition and visualization with deep-learning inference in a continuous execution pipeline.
+ARGUS is an **object detector**. It looks at what your webcam sees and answers two questions about every object it finds:
 
-## System Architecture
+- **What is it?** For example, `chair` or `book`.
+- **Where is it?** It draws a green box around it.
 
-ARGUS operates through a sequential visual processing pipeline that transforms raw camera input into annotated detection output.
+Next to each box it prints a number between 0 and 1. That is the **confidence score**, which is how sure ARGUS is. `0.90` means very sure. `0.30` means "maybe".
 
-```text
-       LIVE VIDEO INPUT
-              |
-              v
-    FRAME ACQUISITION
-       (OpenCV)
-              |
-              v
-     FRAME PROCESSING
-              |
-              v
-      YOLOv8 INFERENCE
-     (Deep Learning Model)
-              |
-              v
-    DETECTION EXTRACTION
-              |
-       +------+------+
-       |      |      |
-       v      v      v
-     Class  Bounding Confidence
-     Label   Box     Score
-       |      |      |
-       +------+------+
-              |
-              v
-     VISUAL ANNOTATION
-              |
-              v
-     REAL-TIME DISPLAY
+In the picture above, ARGUS found a chair (`0.37`) and a book (`0.28`). The scores are low because the book is tilted and the room is dim. That is normal for a small, fast model: it is good at finding things, but it is not always certain.
+
+The whole program is one short file, [`object_detection.py`](object_detection.py), about 40 lines long, so it is a friendly place to start learning computer vision.
+
+## How it works
+
+ARGUS repeats these steps many times every second:
+
+1. **Grab a picture** (a "frame") from your webcam. OpenCV does this.
+2. **Ask the model** what is in the picture. The model is YOLOv8, from a library called Ultralytics.
+3. **Draw the answers.** For each object, ARGUS draws a green box and writes the name and score above it.
+4. **Show the picture** in a window. Because this happens over and over, you see a live video with boxes that follow the objects around.
+
+```mermaid
+flowchart LR
+    A[Webcam] --> B[Frame<br/>OpenCV]
+    B --> C[YOLOv8 model<br/>finds objects]
+    C --> D[Boxes, names<br/>and scores]
+    D --> E[Draw on the picture]
+    E --> F[Live window]
+    F -->|next frame| A
 ```
 
-### Processing Pipeline
+## What can it recognise?
 
-**1. Visual Data Acquisition**
+The model that comes with ARGUS, `yolov8n.pt`, knows **80 everyday things**: people, chairs, books, cups, laptops, phones, bottles, cars, cats, dogs and more. It was trained by the YOLO team on a famous picture collection called COCO. ARGUS did not train it.
 
-The system establishes a webcam input stream through OpenCV, continuously retrieving video frames for subsequent processing.
+The `n` in `yolov8n` means "nano": the smallest and fastest size. It runs on an ordinary laptop, with some loss of accuracy compared with bigger models.
 
-**2. Deep Learning Inference**
+## Quick start
 
-Incoming frames are passed to the pretrained YOLOv8 detection model, which analyzes their visual content and identifies recognizable object instances.
+You need:
 
-**3. Detection Interpretation**
+- Python 3.10 or newer (tested on Python 3.13)
+- `pip` (it comes with Python)
+- Git
+- A working webcam
 
-The inference output provides structured detection information, including predicted object classes, bounding-box coordinates, and associated confidence scores.
-
-**4. Spatial Visualization**
-
-Detected objects are mapped onto their corresponding positions within the original video frame. Bounding boxes and classification annotations provide a visual representation of the model's predictions.
-
-**5. Real-Time Output**
-
-The annotated frames are displayed through the OpenCV visualization pipeline, allowing detected objects to be observed as the webcam captures new visual information.
-
----
-
-## Technical Stack
-
-| Technology | Engineering Role |
-|---|---|
-| Python | Core application development and execution |
-| OpenCV | Video acquisition, frame processing, and visual annotation |
-| Ultralytics YOLOv8 | Deep-learning-based object detection and classification |
-
-## Execution Environment
-
-ARGUS requires a Python environment with the project's declared dependencies installed and access to a functional webcam.
-
-### Installation
-
-Clone the repository:
+### 1. Download the project
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/samueladebisi-dev/ARGUS.git
 cd ARGUS
 ```
 
-Install the project dependencies:
+### 2. Make a virtual environment
+
+A virtual environment keeps this project's packages away from your other Python projects.
+
+**macOS / Linux**
 
 ```bash
-pip install -r requirements.txt
+python -m venv .venv
+source .venv/bin/activate
 ```
 
-### Launch
+**Windows PowerShell**
 
-Execute the primary application:
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+```
+
+### 3. Install what ARGUS needs
+
+```bash
+pip install ultralytics opencv-python
+```
+
+This also installs PyTorch, the engine the model runs on, so it is a big download (a few hundred megabytes or more). Be patient.
+
+> The repository contains a `requirements.txt` too. It lists exact versions, including PyTorch builds named `+cpu` that a plain `pip install -r requirements.txt` cannot find. The command above is the simpler way to install.
+
+### 4. Run it
 
 ```bash
 python object_detection.py
 ```
 
-Once initialized, ARGUS accesses the webcam and begins processing incoming video frames through its object detection pipeline.
+A window called **YOLO Object Detection** opens with your webcam picture. Hold up a book, a cup or a phone and watch the boxes appear.
 
----
+**Press `q`** (with the video window selected) to stop.
 
-## Project Preview
+The first time you run it, the model file `yolov8n.pt` is already in the project folder, so nothing extra is downloaded.
 
-![ARGUS — Real-Time Object Detection](screenshot.png)
+## If something goes wrong
 
----
+| What you see | What it means |
+|---|---|
+| `Cannot open webcam` | ARGUS could not find a camera. Plug one in, close other apps that use it (video calls, for example), then try again. |
+| `Failed to grab frame` | The camera stopped sending pictures. ARGUS closes. Run it again. |
+| It runs but feels slow | The model runs on your computer's processor, so older laptops show fewer pictures per second. |
+| It is unsure or misses things | Try more light, hold the object closer, or show it from a clearer angle. |
 
-## Project Scope
+## Things to know
 
-ARGUS explores the practical integration of deep learning and conventional computer vision techniques within a real-time visual recognition application.
+- **It only knows its 80 things.** An object outside that list may be skipped or given the wrong name.
+- **It can be wrong.** A score is a guess, not a promise. Boxes with a score under about 0.25 are not drawn.
+- **Only live video.** ARGUS shows the video in a window. It does not save pictures, count objects or follow one object from frame to frame.
+- **Webcam number 0.** It uses your computer's first camera. If you have several, change the `0` in `cv2.VideoCapture(0)` inside `object_detection.py`.
 
-Its implementation brings together camera-based data acquisition, neural-network inference, object classification, spatial localization, and visual output generation in a single application.
+## What it is built with
 
-The project serves as a foundation for exploring more advanced computer vision concepts, including multi-object tracking, motion analysis, scene understanding, and intelligent visual perception.
+| Part | What it does |
+|---|---|
+| [Python](https://www.python.org/) | The language the program is written in |
+| [OpenCV](https://opencv.org/) | Reads the webcam, draws the boxes, shows the window |
+| [Ultralytics YOLOv8](https://docs.ultralytics.com/) | The model that finds the objects |
 
----
+## Project files
 
-**Project:** ARGUS  
-**Category:** Artificial Intelligence / Computer Vision  
-**Primary Framework:** Ultralytics YOLOv8  
-**Language:** Python  
-**Processing:** Real-Time Video Inference
+```text
+ARGUS/
+├── object_detection.py   # The whole program
+├── yolov8n.pt            # The ready-made nano model
+├── requirements.txt      # Exact package versions
+├── screenshot.png        # The picture at the top of this page
+├── LICENSE
+└── README.md
+```
+
+## Ideas for what to build next
+
+- Count how many of each object are on screen.
+- Play a sound when a certain object appears.
+- Save a picture whenever a person shows up.
+- Follow one object as it moves.
+- Try a bigger model, such as `yolov8s.pt`, for better accuracy.
+
+## License
+
+ARGUS is released under the [MIT License](LICENSE). The YOLOv8 model and Ultralytics library have their own licence terms, which you can read in the [Ultralytics documentation](https://docs.ultralytics.com/).
