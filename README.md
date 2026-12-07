@@ -28,7 +28,7 @@ ARGUS is an **object detector**. It looks at what your webcam sees and answers t
 
 Next to each box it prints a number between 0 and 1. That is the **confidence score**, which is how sure ARGUS is. `0.90` means very sure. `0.30` means "maybe".
 
-In the picture above, ARGUS found a chair (`0.37`) and a book (`0.28`). The scores are low because the book is tilted and the room is dim. That is normal for a small, fast model: it is good at finding things, but it is not always certain.
+In the picture above, ARGUS found a chair (`0.37`) and a book (`0.28`). The scores are modest, which is normal for a small, fast model: it is good at finding things, but it is not always certain.
 
 The whole program is one short file, [`object_detection.py`](object_detection.py), about 40 lines long, so it is a friendly place to start learning computer vision.
 
@@ -97,7 +97,7 @@ python -m venv .venv
 pip install ultralytics opencv-python
 ```
 
-This also installs PyTorch, the engine the model runs on, so it is a big download (a few hundred megabytes or more). Be patient.
+This also installs PyTorch, the engine the model runs on, so it is a big download. Be patient.
 
 > The repository contains a `requirements.txt` too. It lists exact versions, including PyTorch builds named `+cpu` that a plain `pip install -r requirements.txt` cannot find. The command above is the simpler way to install.
 
